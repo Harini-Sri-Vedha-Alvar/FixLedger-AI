@@ -1,0 +1,42 @@
+{
+  "kind": "layered",
+  "title": "FixLedger AI MVP",
+  "layers": [
+    {
+      "id": "browser",
+      "title": "Browser UI",
+      "items": [
+        { "id": "dashboard", "label": "Asset dashboard", "detail": "Asset list, status and openings" },
+        { "id": "incident_form", "label": "Incident and repair form", "detail": "Technician reports symptom, action and outcome" },
+        { "id": "handover_view", "label": "Handover and history view", "detail": "Separate-session ask and technician summary" }
+      ]
+    },
+    {
+      "id": "api",
+      "title": "FastAPI application",
+      "items": [
+        { "id": "assets_api", "label": "Asset and incident routes", "detail": "REST endpoints for structured records" },
+        { "id": "memory_service", "label": "Hindsight memory service", "detail": "Per-asset bank: retain incident experience, recall prior experience" },
+        { "id": "groq_service", "label": "Groq summary service", "detail": "Explains handover from retrieved memories and structured records" }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Persistence",
+      "items": [
+        { "id": "sqlite", "label": "SQLite", "detail": "Assets, incidents, repairs, handovers" },
+        { "id": "hindsight_cloud", "label": "Hindsight Cloud", "detail": "One isolated memory bank per asset ID" }
+      ]
+    }
+  ],
+  "flows": [
+    { "from": "dashboard", "to": "assets_api", "label": "HTTP JSON" },
+    { "from": "incident_form", "to": "assets_api", "label": "HTTP JSON" },
+    { "from": "handover_view", "to": "assets_api", "label": "HTTP JSON" },
+    { "from": "assets_api", "to": "sqlite", "label": "SQL" },
+    { "from": "assets_api", "to": "memory_service", "label": "retain / recall" },
+    { "from": "memory_service", "to": "hindsight_cloud", "label": "Official SDK" },
+    { "from": "assets_api", "to": "groq_service", "label": "summarize" },
+    { "from": "groq_service", "to": "hindsight_cloud", "label": "none (receives recalled text)" }
+  ]
+}

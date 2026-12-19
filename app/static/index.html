@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FixLedger AI — Maintenance memory</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FL</div>
+      <div>
+        <h1>FixLedger AI</h1>
+        <p>Asset-centred maintenance memory</p>
+      </div>
+    </div>
+    <div class="service-status" id="serviceStatus">
+      <span class="pill loading">Checking services…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>Assets</h2>
+        <span class="muted" id="assetCount"></span>
+      </div>
+      <div id="assetList" class="asset-list" role="list"></div>
+      <div class="sidebar-note">
+        <strong>Memory stays separate.</strong>
+        Each asset uses its own Hindsight bank. A note on PUMP-001 can never appear in PUMP-002's history.
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Selected asset</p>
+          <h2 id="assetTitle">Loading…</h2>
+          <p class="muted" id="assetMeta"></p>
+        </div>
+        <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="overview" role="tab">Overview</button>
+        <button class="tab" data-tab="incident" role="tab">Register incident</button>
+        <button class="tab" data-tab="repair" role="tab">Record repair</button>
+        <button class="tab" data-tab="handover" role="tab">Ask / handover</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-overview">
+        <div class="card">
+          <div class="card-head">
+            <h3>Incident history</h3>
+            <span class="muted">Structured records from SQLite</span>
+          </div>
+          <div id="timeline" class="timeline"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Hindsight recall</h3>
+            <span class="muted" id="bankLabel"></span>
+          </div>
+          <div id="memoryList" class="memory-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-incident">
+        <div class="card">
+          <div class="card-head"><h3>Register a maintenance incident</h3></div>
+          <form id="incidentForm" class="form-grid">
+            <label>Technician<input name="technician" required placeholder="Technician A"></label>
+            <label>Severity
+              <select name="severity">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </label>
+            <label class="full">What did you observe?<textarea name="symptom" required rows="3" placeholder="Unusual vibration from the pump housing"></textarea></label>
+            <label class="full">When did it happen? <span class="muted">(optional)</span><input name="occurred_at" placeholder="2026-12-19T09:30:00Z"></label>
+            <div class="form-actions full">
+              <button type="submit">Save incident &amp; retain memory</button>
+              <span class="muted" id="incidentResult"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-repair">
+        <div class="card">
+          <div class="card-head"><h3>Record a repair and its outcome</h3></div>
+          <form id="repairForm" class="form-grid">
+            <label class="full">Incident
+              <select name="incident_id" id="repairIncident" required></select>
+            </label>
+            <label>Performed by<input name="performed_by" required placeholder="Technician A"></label>
+            <label class="check"><input type="checkbox" name="is_temporary" checked> This was a temporary fix</label>
+            <label class="full">Action taken<input name="action" required placeholder="Adjusted mounting bracket"></label>
+            <label class="full">Outcome<textarea name="outcome" required rows="3" placeholder="Vibration reduced, but the adjustment is temporary"></textarea></label>
+            <div class="form-actions full">
+              <button type="submit">Record repair &amp; retain memory</button>
+              <span class="muted" id="repairResult"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-handover">
+        <div class="card">
+          <div class="card-head">
+            <h3>Ask in a new session</h3>
+            <span class="muted">A different technician, same asset bank</span>
+          </div>
+          <form id="askForm" class="form-grid">
+            <label>Technician<input name="technician" required placeholder="Technician B"></label>
+            <label class="full">Question<input name="question" required placeholder="What should I know about PUMP-001?"></label>
+            <div class="form-actions full"><button type="submit">Recall &amp; summarise</button></div>
+          </form>
+          <div id="askResult" class="ask-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Previous handovers</h3></div>
+          <div id="handoverList" class="memory-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    FixLedger AI is a maintenance memory aid. It does not predict breakdowns or automatically diagnose faults.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
